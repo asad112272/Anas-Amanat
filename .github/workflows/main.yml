@@ -1,0 +1,28 @@
+
+name: CI
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check Windows
+        run: systeminfo
+
+      - name: Check PowerShell
+        run: |
+          $PSVersionTable
+
+      - name: Complete
+        run: |
+          Write-Host "Workflow completed successfully!"
