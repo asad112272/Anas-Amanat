@@ -1,5 +1,5 @@
 
-name: CI
+name: Windows CI
 
 on:
   push:
