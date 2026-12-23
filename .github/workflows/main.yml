@@ -1,28 +1,31 @@
 
-name: Windows CI
+$ErrorActionPreference = "Stop"
 
-on:
-  push:
-  workflow_dispatch:
+$username = "admin"
+$password = Read-Host "Enter password" -AsSecureString
 
-permissions:
-  contents: read
+# Create or update local account
+if (Get-LocalUser -Name $username -ErrorAction SilentlyContinue) {
+    Set-LocalUser -Name $username -Password $password
+} else {
+    New-LocalUser -Name $username -Password $password
+}
 
-jobs:
-  build:
-    runs-on: windows-latest
+# Add user to Remote Desktop Users
+Add-LocalGroupMember -Group "Remote Desktop Users" -Member $username -ErrorAction SilentlyContinue
 
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+# Enable Remote Desktop
+Set-ItemProperty `
+  -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server" `
+  -Name "fDenyTSConnections" -Value 0
 
-      - name: Check Windows
-        run: systeminfo
+# Enable Network Level Authentication
+Set-ItemProperty `
+  -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp" `
+  -Name "UserAuthentication" -Value 1
 
-      - name: Check PowerShell
-        run: |
-          $PSVersionTable
+# Enable Windows Firewall rules
+Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
 
-      - name: Complete
-        run: |
-          Write-Host "Workflow completed successfully!"
+Write-Host "RDP setup completed!"
+Write-Host "Username: .\admin"
